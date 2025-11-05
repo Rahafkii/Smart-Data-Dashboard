@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مصادر معلومات مكتبة حائل</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #1a2332 0%, #1e2936 50%, #1a2332 100%); 
+            color: #ffffff; 
+            padding: 20px; 
+            direction: rtl; 
+            min-height: 100vh; 
+        }
+        
+        .header { 
+            text-align: center; 
+            margin-bottom: 30px; 
+            padding: 30px; 
+            background: linear-gradient(135deg, #1e2936 0%, #1a2332 100%); 
+            border-radius: 15px; 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            position: relative; 
+        }
+        .logo-img { 
+            max-height: 100px; 
+            max-width: 300px; 
+            object-fit: contain; 
+            filter: brightness(0) invert(1); 
+            position: absolute; 
+            top: 20px; 
+            right: 30px; 
+        }
+        .header h1 { 
+            font-size: 2.5em; 
+            color: #ffffff; 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3); 
+        }
+        
+        .upload-section { 
+            background: linear-gradient(135deg, #2c5364 0%, #203a43 50%, #0f2027 100%); 
+            border: 2px dashed rgba(93, 173, 226, 0.5); 
+            border-radius: 15px; 
+            padding: 80px 40px; 
+            text-align: center; 
+            margin-bottom: 30px; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3); 
+            position: relative; 
+            min-height: 300px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        .upload-section:hover { 
+            background: linear-gradient(135deg, #345968 0%, #284650 50%, #1a2d35 100%); 
+            border-color: #5dade2; 
+            box-shadow: 0 6px 20px rgba(93, 173, 226, 0.4); 
+        }
+        #fileInput { display: none; }
+        
+        .upload-progress { 
+            width: 100%; 
+            margin-top: 30px; 
+            display: none; 
+        }
+        .upload-progress.active { display: block; }
+        .progress-text { 
+            color: #5dade2; 
+            font-weight: bold; 
+            font-size: 2.5em; 
+            text-shadow: 0 0 15px rgba(93, 173, 226, 1), 2px 2px 8px rgba(0,0,0,0.8); 
+            margin-bottom: 20px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+        .progress-bar-container { 
+            width: 85%; 
+            height: 12px; 
+            background: rgba(93, 173, 226, 0.2); 
+            border-radius: 10px; 
+            overflow: hidden; 
+            margin: 0 auto;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+            border: 1px solid rgba(93, 173, 226, 0.3);
+        }
+        .progress-bar-fill { 
+            height: 100%; 
+            background: linear-gradient(90deg, #5dade2 0%, #3498db 50%, #5dade2 100%); 
+            width: 0%; 
+            transition: width 0.3s ease; 
+            box-shadow: 0 0 20px rgba(93, 173, 226, 1);
+            border-radius: 10px;
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        
+        .action-buttons { display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .btn { 
+            padding: 12px 30px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 1em; 
+            font-weight: 600; 
+            transition: all 0.3s ease; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3); 
+        }
+        .btn-primary { background: linear-gradient(135deg, #5dade2 0%, #3498db 100%); color: white; }
+        .btn-primary:hover { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); transform: translateY(-2px); }
+        .btn-secondary { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; }
+        .btn-secondary:hover { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); transform: translateY(-2px); }
+        .btn-success { background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%); color: white; }
+        .btn-success:hover { background: linear-gradient(135deg, #6c5ce7 0%, #5f27cd 100%); transform: translateY(-2px); }
+        
+        .info-box {
+            text-align: center; 
+            margin-bottom: 20px; 
+            padding: 15px; 
+            background: rgba(162, 155, 254, 0.1); 
+            border-radius: 10px; 
+            border: 1px dashed rgba(162, 155, 254, 0.3);
+        }
+        .info-box p {
+            color: #a29bfe; 
+            font-size: 0.95em; 
+            margin: 0;
+        }
+        .info-box a {
+            color: #5dade2; 
+            text-decoration: underline;
+        }
+        
+        .dashboard-container { display: none; max-width: 1600px; margin: 0 auto; }
+        .dashboard-container.active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .top-section { display: grid; grid-template-columns: auto 1fr; gap: 20px; margin-bottom: 30px; }
+        
+        .gauge-container { 
+            background: linear-gradient(135deg, #1e2936 0%, #1a2332 100%); 
+            border-radius: 15px; 
+            padding: 30px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            min-width: 300px; 
+            position: relative; 
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4); 
+            border: 1px solid rgba(93, 173, 226, 0.3); 
+            transition: all 0.3s ease; 
+            cursor: pointer; 
+        }
+        .gauge-container:hover { 
+            transform: translateY(-5px) scale(1.02); 
+            box-shadow: 0 10px 30px rgba(93, 173, 226, 0.5); 
+            border-color: #5dade2; 
+        }
+        .gauge-container.active {
+            border: 2px solid #5dade2;
+            box-shadow: 0 0 30px rgba(93, 173, 226, 0.8);
+            background: linear-gradient(135deg, #2a3f54 0%, #1f2d3d 100%);
+        }
+        .gauge-value { font-size: 4em; font-weight: bold; color: #ffffff; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .gauge-label { color: #bdc3c7; font-size: 1em; margin-top: 10px; }
+        .gauge-container.active .gauge-label::after {
+            content: ' - اضغط لإلغاء التصفية';
+            color: #5dade2;
+            font-size: 0.8em;
+            display: block;
+            margin-top: 5px;
+            animation: blink 1.5s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .configure-icon { 
+            position: absolute; 
+            top: 10px; 
+            left: 10px; 
+            background: rgba(93, 173, 226, 0.2); 
+            border: 1px solid #5dade2; 
+            border-radius: 50%; 
+            width: 32px; 
+            height: 32px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer; 
+            font-size: 1.2em; 
+            transition: all 0.3s ease; 
+            color: #fff; 
+        }
+        .configure-icon:hover { background: rgba(93, 173, 226, 0.4); transform: scale(1.1); }
+        
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .kpi-card { 
+            background: linear-gradient(135deg, #1e2936 0%, #1a2332 100%); 
+            border-radius: 15px; 
+            padding: 25px; 
+            text-align: center; 
+            transition: all 0.3s ease; 
+            cursor: pointer; 
+            position: relative; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3); 
+            border: 1px solid rgba(93, 173, 226, 0.3); 
+        }
+        .kpi-card:hover { 
+            transform: translateY(-5px) scale(1.02); 
+            box-shadow: 0 10px 30px rgba(93, 173, 226, 0.5); 
+            border-color: #5dade2; 
+        }
+        .kpi-card.active { 
+            border: 2px solid #a29bfe; 
+            box-shadow: 0 0 25px rgba(162, 155, 254, 0.7); 
+            background: linear-gradient(135deg, #5f6d80 0%, #405060 100%); 
+            transform: scale(1.05);
+        }
+        .kpi-label { color: #bdc3c7; font-size: 0.95em; margin-bottom: 5px; }
+        .kpi-sublabel { color: #95a5a6; font-size: 0.8em; margin-bottom: 15px; }
+        .kpi-value { font-size: 2.5em; font-weight: bold; color: #ffffff; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); transition: all 0.3s ease; }
+        .kpi-card.active .kpi-value { color: #a29bfe; font-size: 2.7em; }
+        .gauge-container.active .gauge-value { color: #5dade2; transform: scale(1.1); }
+        
+        .charts-section { display: grid; grid-template-columns: 1fr 3fr 1fr; gap: 20px; margin-top: 30px; }
+        .chart-card { 
+            background: linear-gradient(135deg, #1e2936 0%, #1a2332 100%); 
+            border-radius: 15px; 
+            padding: 20px; 
+            position: relative; 
+            min-height: 350px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3); 
+            border: 1px solid rgba(93, 173, 226, 0.3); 
+            transition: all 0.3s ease; 
+        }
+        .chart-card:hover { 
+            transform: translateY(-3px) scale(1.01); 
+            box-shadow: 0 8px 25px rgba(93, 173, 226, 0.5); 
+            border-color: #5dade2; 
+        }
+        .chart-card.active { 
+            border: 2px solid #a29bfe; 
+            box-shadow: 0 0 25px rgba(162, 155, 254, 0.7); 
+            background: linear-gradient(135deg, #242e3f 0%, #1e2733 100%); 
+            transform: scale(1.02);
+        }
+        .chart-card canvas { cursor: pointer; }
+        .chart-card canvas:hover { opacity: 0.9; transform: scale(1.01); }
+        .chart-title { color: #bdc3c7; font-size: 0.9em; margin-bottom: 15px; text-align: center; }
+        
+        .filter-badge {
+            position: absolute;
+            top: 50px;
+            right: 15px;
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(162, 155, 254, 0.4);
+            display: none;
+            animation: bounceIn 0.5s ease;
+        }
+        .filter-badge.active { display: block; }
+        @keyframes bounceIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .clear-filter-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+            display: none;
+            z-index: 2500;
+            transition: all 0.3s ease;
+        }
+        .clear-filter-btn.active { display: block; animation: slideUp 0.3s ease; }
+        .clear-filter-btn:hover {
+            background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.6);
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal { 
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0, 0, 0, 0.8); 
+            backdrop-filter: blur(5px); 
+        }
+        .modal.active { display: flex; justify-content: center; align-items: center; }
+        .modal-content { 
+            background: linear-gradient(135deg, #1e2936 0%, #1a2332 100%); 
+            border-radius: 15px; 
+            padding: 30px; 
+            max-width: 500px; 
+            width: 90%; 
+            max-height: 80vh; 
+            overflow-y: auto; 
+            border: 1px solid rgba(93, 173, 226, 0.3); 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6); 
+        }
+        .modal-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 20px; 
+            padding-bottom: 15px; 
+            border-bottom: 1px solid rgba(93, 173, 226, 0.3); 
+        }
+        .modal-title { font-size: 1.4em; color: #ffffff; }
+        .modal-close { background: none; border: none; color: #bdc3c7; font-size: 1.8em; cursor: pointer; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; color: #bdc3c7; font-size: 0.95em; }
+        .form-input, .form-select { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid rgba(93, 173, 226, 0.3); 
+            border-radius: 8px; 
+            background: rgba(26, 35, 50, 0.5); 
+            color: #ffffff; 
+            font-size: 0.95em; 
+        }
+        .form-input:focus, .form-select:focus { 
+            outline: none; 
+            border-color: #5dade2; 
+            box-shadow: 0 0 0 3px rgba(93, 173, 226, 0.2); 
+        }
+        
+        .notification { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            background: linear-gradient(135deg, #5dade2 0%, #3498db 100%); 
+            border: 1px solid #85c1e9; 
+            color: #ffffff; 
+            padding: 15px 25px; 
+            border-radius: 10px; 
+            display: none; 
+            z-index: 3000; 
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+            max-width: 400px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+        .notification.active { display: block; animation: slideInRight 0.3s ease; }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .interactive-helper {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            color: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            box-shadow: 0 6px 25px rgba(162, 155, 254, 0.5);
+            z-index: 2000;
+            display: none;
+            max-width: 350px;
+        }
+        .interactive-helper.active { display: block; animation: fadeIn 0.5s ease; }
+        .interactive-helper h3 { margin-bottom: 10px; font-size: 1.1em; }
+        .interactive-helper ul { margin: 0; padding-right: 20px; font-size: 0.9em; }
+        .interactive-helper li { margin: 8px 0; }
+        .close-helper {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <img src="شعار بيت الثقافة بالخط الابيض(1).png" class="logo-img" alt="شعار بيت الثقافة" onerror="this.style.display='none'">
+        <h1>مصادر معلومات مكتبة حائل</h1>
+    </div>
+    
+    <div class="upload-section" id="uploadSection" onclick="document.getElementById('fileInput').click()">
+        <div style="font-size: 2.5em; font-weight: bold; color: #ffffff; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">اضغط هنا أو اسحب ملف Excel هنا</div>
+        <div style="font-size: 1.2em; color: #bdc3c7; margin-top: 15px;">الملفات المدعومة: .xlsx, .xls</div>
+        <input type="file" id="fileInput" accept=".xlsx,.xls">
+        <div class="upload-progress" id="uploadProgress">
+            <div class="progress-text" id="progressText">0%</div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="action-buttons">
+        <button class="btn btn-primary" onclick="loadNewFile()">إعادة تحميل ملف جديد</button>
+        <button class="btn btn-secondary" onclick="exportDashboardData()">تصدير بيانات لوحة المعلومات</button>
+        <button class="btn btn-success" onclick="exportInteractiveHTML()">تصدير Dashboard تفاعلي</button>
+    </div>
+    
+    <div class="dashboard-container" id="dashboardContainer">
+        <div class="top-section">
+            <div class="gauge-container" onclick="resetFilter()">
+                <div class="configure-icon" onclick="event.stopPropagation(); configureKPI('gauge')">⚙</div>
+                <div class="gauge-value" id="gaugeValue">0</div>
+                <div class="gauge-label" id="gaugeLabel">الإجمالي</div>
+            </div>
+            <div class="kpi-grid">
+                <div class="kpi-card" onclick="toggleKPIFilter('kpi1', event)">
+                    <div class="configure-icon" onclick="event.stopPropagation(); configureKPI('kpi1')">⚙</div>
+                    <div class="kpi-label" id="kpi1Label">المربع 1</div>
+                    <div class="kpi-sublabel">عدد السجلات</div>
+                    <div class="kpi-value" id="kpi1Value">0</div>
+                </div>
+                <div class="kpi-card" onclick="toggleKPIFilter('kpi2', event)">
+                    <div class="configure-icon" onclick="event.stopPropagation(); configureKPI('kpi2')">⚙</div>
+                    <div class="kpi-label" id="kpi2Label">المربع 2</div>
+                    <div class="kpi-sublabel">عدد السجلات</div>
+                    <div class="kpi-value" id="kpi2Value">0</div>
+                </div>
+                <div class="kpi-card" onclick="toggleKPIFilter('kpi3', event)">
+                    <div class="configure-icon" onclick="event.stopPropagation(); configureKPI('kpi3')">⚙</div>
+                    <div class="kpi-label" id="kpi3Label">المربع 3</div>
+                    <div class="kpi-sublabel">عدد السجلات</div>
+                    <div class="kpi-value" id="kpi3Value">0</div>
+                </div>
+                <div class="kpi-card" onclick="toggleKPIFilter('kpi4', event)">
+                    <div class="configure-icon" onclick="event.stopPropagation(); configureKPI('kpi4')">⚙</div>
+                    <div class="kpi-label" id="kpi4Label">المربع 4</div>
+                    <div class="kpi-sublabel">عدد السجلات</div>
+                    <div class="kpi-value" id="kpi4Value">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="charts-section">
+            <div class="chart-card">
+                <div class="configure-icon" onclick="event.stopPropagation(); configureChart('chart1')">⚙</div>
+                <div class="filter-badge" id="chart1Badge">🔍 مُصفّى</div>
+                <div class="chart-title" id="chart1Title">رسم بياني 1</div>
+                <canvas id="chart1Canvas"></canvas>
+            </div>
+            <div class="chart-card">
+                <div class="configure-icon" onclick="event.stopPropagation(); configureChart('chart2')">⚙</div>
+                <div class="filter-badge" id="chart2Badge">🔍 مُصفّى</div>
+                <div class="chart-title" id="chart2Title">رسم بياني 2</div>
+                <canvas id="chart2Canvas"></canvas>
+            </div>
+            <div class="chart-card">
+                <div class="configure-icon" onclick="event.stopPropagation(); configureChart('chart3')">⚙</div>
+                <div class="filter-badge" id="chart3Badge">🔍 مُصفّى</div>
+                <div class="chart-title" id="chart3Title">رسم بياني 3</div>
+                <canvas id="chart3Canvas"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="configModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">إعداد المربع</div>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">اسم المربع/الرسم</label>
+                <input type="text" class="form-input" id="configName" placeholder="مثال: مصادر الرشد المؤيدة">
+            </div>
+            <div class="form-group">
+                <label class="form-label">اختر الشيت</label>
+                <select class="form-select" id="sheetSelect" onchange="onSheetChange()">
+                    <option value="">-- اختر الشيت --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">اختر العمود</label>
+                <select class="form-select" id="columnSelect">
+                    <option value="">-- اختر العمود --</option>
+                </select>
+            </div>
+            <div class="form-group" id="calcTypeGroup" style="display:none;">
+                <label class="form-label">نوع الحساب</label>
+                <select class="form-select" id="calcType">
+                    <option value="count">عدد السجلات</option>
+                    <option value="sum">مجموع القيم</option>
+                </select>
+            </div>
+            <div class="form-group" id="chartTypeGroup" style="display:none;">
+                <label class="form-label">نوع الرسم البياني</label>
+                <select class="form-select" id="chartType">
+                    <option value="bar">أعمدة</option>
+                    <option value="doughnut">دائري</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="saveConfig()" style="flex: 1;">حفظ</button>
+                <button class="btn btn-secondary" onclick="closeModal()" style="flex: 1;">إلغاء</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    
+    <button class="clear-filter-btn" id="clearFilterBtn" onclick="clearAllFilters()">
+        🗑️ إلغاء جميع التصفيات
+    </button>
+    
+    <div class="interactive-helper" id="interactiveHelper">
+        <button class="close-helper" onclick="closeHelper()">×</button>
+        <h3>💡 كيف تستخدم الداشبورد التفاعلي؟</h3>
+        <ul>
+            <li>📌 <strong>الخطوة 1:</strong> اضبط الرسوم والمربعات بالضغط على ⚙</li>
+            <li>🎯 <strong>الخطوة 2:</strong> اضغط على أي عمود في الرسم البياني</li>
+            <li>✨ <strong>النتيجة:</strong> كل الأرقام والرسوم تتحدث فوراً!</li>
+            <li>📊 <strong>مثال:</strong> اضغط "المكتبة" → شاهد التغيير</li>
+            <li>🗑️ <strong>الإلغاء:</strong> الزر الأحمر أو المربع الكبير</li>
+        </ul>
+    </div>
+
+    <script>
+        let workbook = null;
+        let allData = {};
+        let filteredData = null;
+        let activeFilter = null;
+        let currentTarget = null;
+        let isChartConfig = false;
+        
+        const kpiConfigs = {
+            gauge: { name: 'الإجمالي', sheet: null, column: null, calcType: 'count' },
+            kpi1: { name: 'المربع 1', sheet: null, column: null, calcType: 'count' },
+            kpi2: { name: 'المربع 2', sheet: null, column: null, calcType: 'count' },
+            kpi3: { name: 'المربع 3', sheet: null, column: null, calcType: 'count' },
+            kpi4: { name: 'المربع 4', sheet: null, column: null, calcType: 'count' },
+            kpi5: { name: 'المربع 5', sheet: null, column: null, calcType: 'count' }
+        };
+        
+        const chartConfigs = {
+            chart1: { name: 'رسم بياني 1', sheet: null, column: null, type: 'bar', chart: null },
+            chart2: { name: 'رسم بياني 2', sheet: null, column: null, type: 'bar', chart: null },
+            chart3: { name: 'رسم بياني 3', sheet: null, column: null, type: 'doughnut', chart: null }
+        };
+
+        document.getElementById('fileInput').addEventListener('change', handleFileUpload);
+        loadSavedState();
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            const uploadProgress = document.getElementById('uploadProgress');
+            const progressBarFill = document.getElementById('progressBarFill');
+            const progressText = document.getElementById('progressText');
+            
+            uploadProgress.classList.add('active');
+            progressBarFill.style.width = '0%';
+            progressText.textContent = '0%';
+            
+            // محاكاة التحميل التدريجي
+            let progress = 0;
+            const loadingInterval = setInterval(() => {
+                progress += 15;
+                if (progress > 100) progress = 100;
+                progressBarFill.style.width = progress + '%';
+                progressText.textContent = progress + '%';
+            }, 80);
+            
+            reader.onload = (event) => {
+                setTimeout(() => {
+                    try {
+                        const data = new Uint8Array(event.target.result);
+                        workbook = XLSX.read(data, {type:'array'});
+                        allData = {};
+                        workbook.SheetNames.forEach(sheetName => {
+                            allData[sheetName] = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+                        });
+                        
+                        clearInterval(loadingInterval);
+                        progressBarFill.style.width = '100%';
+                        progressText.textContent = '100%';
+                        
+                        setTimeout(() => {
+                            uploadProgress.classList.remove('active');
+                            progressBarFill.style.width = '0%';
+                            document.getElementById('uploadSection').style.display = 'none';
+                            document.getElementById('dashboardContainer').classList.add('active');
+                            
+                            updateAllKPIs();
+                            updateAllCharts();
+                            showNotification('✅ تم التحميل بنجاح! اضغط ⚙ لإعداد الرسوم');
+                            
+                            setTimeout(() => {
+                                const helper = document.getElementById('interactiveHelper');
+                                helper.classList.add('active');
+                                setTimeout(() => helper.classList.remove('active'), 10000);
+                            }, 1000);
+                        }, 500);
+                    } catch(error) {
+                        clearInterval(loadingInterval);
+                        uploadProgress.classList.remove('active');
+                        progressBarFill.style.width = '0%';
+                        showNotification('❌ خطأ في قراءة الملف: ' + error.message);
+                    }
+                }, 200);
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+
+        function configureKPI(kpiId) {
+            if (!workbook) { showNotification('⚠️ يرجى رفع ملف Excel أولاً'); return; }
+            currentTarget = kpiId;
+            isChartConfig = false;
+            const config = kpiConfigs[kpiId];
+            
+            document.getElementById('modalTitle').textContent = 'إعداد ' + config.name;
+            document.getElementById('configName').value = config.name;
+            populateSheetSelect();
+            
+            if (config.sheet) {
+                document.getElementById('sheetSelect').value = config.sheet;
+                onSheetChange();
+                document.getElementById('columnSelect').value = config.column;
+            }
+            
+            document.getElementById('calcType').value = config.calcType;
+            document.getElementById('calcTypeGroup').style.display = 'block';
+            document.getElementById('chartTypeGroup').style.display = 'none';
+            document.getElementById('configModal').classList.add('active');
+        }
+
+        function configureChart(chartId) {
+            if (!workbook) { showNotification('⚠️ يرجى رفع ملف Excel أولاً'); return; }
+            currentTarget = chartId;
+            isChartConfig = true;
+            const config = chartConfigs[chartId];
+            
+            document.getElementById('modalTitle').textContent = 'إعداد ' + config.name;
+            document.getElementById('configName').value = config.name;
+            populateSheetSelect();
+            
+            if (config.sheet) {
+                document.getElementById('sheetSelect').value = config.sheet;
+                onSheetChange();
+                document.getElementById('columnSelect').value = config.column;
+            }
+            
+            document.getElementById('chartType').value = config.type;
+            document.getElementById('calcTypeGroup').style.display = 'none';
+            document.getElementById('chartTypeGroup').style.display = 'block';
+            document.getElementById('configModal').classList.add('active');
+        }
+
+        function populateSheetSelect() {
+            const select = document.getElementById('sheetSelect');
+            select.innerHTML = '<option value="">-- اختر الشيت --</option>';
+            workbook.SheetNames.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                select.appendChild(opt);
+            });
+        }
+
+        function onSheetChange() {
+            const sheet = document.getElementById('sheetSelect').value;
+            const select = document.getElementById('columnSelect');
+            select.innerHTML = '<option value="">-- اختر العمود --</option>';
+            
+            if (sheet && allData[sheet] && allData[sheet][0]) {
+                Object.keys(allData[sheet][0]).forEach(col => {
+                    const opt = document.createElement('option');
+                    opt.value = col;
+                    opt.textContent = col;
+                    select.appendChild(opt);
+                });
+            }
+        }
+
+        function saveConfig() {
+            const name = document.getElementById('configName').value;
+            const sheet = document.getElementById('sheetSelect').value;
+            const column = document.getElementById('columnSelect').value;
+            
+            if (!sheet || !column) {
+                showNotification('⚠️ يرجى اختيار الشيت والعمود');
+                return;
+            }
+            
+            if (isChartConfig) {
+                const type = document.getElementById('chartType').value;
+                chartConfigs[currentTarget] = { ...chartConfigs[currentTarget], name, sheet, column, type };
+                document.getElementById(currentTarget + 'Title').textContent = name;
+                updateChart(currentTarget);
+            } else {
+                const calcType = document.getElementById('calcType').value;
+                kpiConfigs[currentTarget] = { ...kpiConfigs[currentTarget], name, sheet, column, calcType };
+                document.getElementById(currentTarget + 'Label').textContent = name;
+                updateKPI(currentTarget);
+            }
+            
+            saveState();
+            closeModal();
+            showNotification('✅ تم حفظ الإعدادات! الآن اضغط على أي عمود في الرسم لتصفية البيانات - جميع المربعات والرسوم ستتحدث معاً!');
+        }
+
+        function closeModal() {
+            document.getElementById('configModal').classList.remove('active');
+        }
+
+        function updateKPI(kpiId) {
+            const config = kpiConfigs[kpiId];
+            if (!config.sheet || !config.column) return;
+            
+            // استخدام البيانات المفلترة من أي شيت إذا كانت موجودة
+            let sourceData;
+            if (filteredData) {
+                // استخدام البيانات المفلترة مباشرة بغض النظر عن الشيت
+                sourceData = filteredData;
+            } else {
+                sourceData = allData[config.sheet];
+            }
+            
+            if (!sourceData || sourceData.length === 0) {
+                document.getElementById(kpiId + 'Value').textContent = '0';
+                return;
+            }
+            
+            let value = 0;
+            
+            if (config.calcType === 'sum') {
+                value = sourceData.reduce((sum, row) => sum + (parseFloat(row[config.column]) || 0), 0);
+            } else {
+                // عد السجلات التي تحتوي على قيمة في العمود
+                value = sourceData.filter(row => {
+                    const val = row[config.column];
+                    return val != null && val != undefined && val !== '';
+                }).length;
+            }
+            
+            document.getElementById(kpiId + 'Value').textContent = value.toLocaleString('en-US');
+        }
+
+        function updateChart(chartId) {
+            const config = chartConfigs[chartId];
+            if (!config.sheet || !config.column) return;
+            
+            // استخدام البيانات المفلترة من أي شيت إذا كانت موجودة
+            let sourceData;
+            if (filteredData) {
+                // استخدام البيانات المفلترة مباشرة بغض النظر عن الشيت
+                sourceData = filteredData;
+            } else {
+                sourceData = allData[config.sheet];
+            }
+            
+            if (!sourceData || sourceData.length === 0) return;
+            
+            const counts = {};
+            sourceData.forEach(row => {
+                const val = row[config.column];
+                if (val != null && val != undefined && val !== '') {
+                    const key = val.toString();
+                    counts[key] = (counts[key] || 0) + 1;
+                }
+            });
+            
+            // ترتيب حسب القيمة (الأعلى أولاً) وأخذ أول 14
+            const sortedEntries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+            const labels = sortedEntries.slice(0, 14).map(e => e[0]);
+            const values = sortedEntries.slice(0, 14).map(e => e[1]);
+            
+            const ctx = document.getElementById(chartId+'Canvas');
+            if (!ctx) return;
+            
+            if (config.chart) config.chart.destroy();
+            
+            const colors = ['#3498db','#5dade2','#85c1e9','#a9cce3','#a29bfe','#b19cd9','#d4a5f5','#e8b5f7','#74b9ff','#0984e3','#3498db','#5dade2','#85c1e9','#a9cce3'];
+            
+            config.chart = new Chart(ctx, {
+                type: config.type,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: config.name,
+                        data: values,
+                        backgroundColor: colors,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    onClick: (e) => handleChartClick(chartId, e),
+                    onHover: (event, activeElements) => {
+                        // عند المرور على عمود/دائرة، اعرض الرقم في الإجمالي
+                        if (activeElements && activeElements.length > 0) {
+                            const index = activeElements[0].index;
+                            const value = values[index];
+                            const label = labels[index];
+                            document.getElementById('gaugeValue').textContent = value.toLocaleString('en-US');
+                            document.getElementById('gaugeLabel').textContent = label;
+                            document.querySelector('.gauge-container').style.borderColor = '#5dade2';
+                            document.querySelector('.gauge-container').style.boxShadow = '0 0 30px rgba(93, 173, 226, 0.8)';
+                        } else {
+                            // عند الخروج، أرجع للقيمة الأصلية
+                            updateAllKPIs();
+                            document.getElementById('gaugeLabel').textContent = kpiConfigs['gauge'].name || 'الإجمالي';
+                            document.querySelector('.gauge-container').style.borderColor = '';
+                            document.querySelector('.gauge-container').style.boxShadow = '';
+                        }
+                    },
+                    // تكبير الأعمدة لعرض كل البيانات
+                    barPercentage: 0.9,
+                    categoryPercentage: 0.9,
+                    plugins: {
+                        legend: {
+                            display: config.type === 'doughnut',
+                            position: 'bottom',
+                            labels: { color: '#bdc3c7', font: { size: 10 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed.y + ' سجل';
+                                }
+                            }
+                        }
+                    },
+                    scales: config.type !== 'doughnut' ? {
+                        x: { ticks: { color: '#bdc3c7' }, grid: { color: 'rgba(93, 173, 226, 0.2)' } },
+                        y: { 
+                            ticks: { color: '#bdc3c7' }, 
+                            grid: { color: 'rgba(93, 173, 226, 0.2)' },
+                            beginAtZero: true
+                        }
+                    } : {}
+                }
+            });
+            chartConfigs[chartId] = config;
+        }
+
+        function handleChartClick(chartId, event) {
+            const config = chartConfigs[chartId];
+            if (!config.chart || !config.column || !config.sheet) {
+                showNotification('⚠️ يرجى إعداد الرسم البياني أولاً');
+                return;
+            }
+            
+            const elements = config.chart.getElementsAtEventForMode(event, 'nearest', { intersect: true }, true);
+            if (elements.length > 0) {
+                const index = elements[0].index;
+                const label = config.chart.data.labels[index];
+                const value = config.chart.data.datasets[0].data[index];
+                
+                // تحديث الإجمالي مباشرة
+                document.getElementById('gaugeValue').textContent = value.toLocaleString('en-US');
+                document.getElementById('gaugeLabel').textContent = label;
+                
+                // تصفية البيانات من الشيت المحدد - هذي تصير البيانات الجديدة للكل
+                const sheet = config.sheet;
+                filteredData = allData[sheet].filter(row => {
+                    const val = row[config.column];
+                    return val != null && val != undefined && val.toString().trim() == label.toString().trim();
+                });
+                
+                activeFilter = { type: 'chart', id: chartId, label: label, sheet: sheet, column: config.column };
+                
+                console.log('🔥 تصفية نشطة!', {
+                    label: label,
+                    column: config.column,
+                    sheet: sheet,
+                    recordsFound: filteredData.length,
+                    totalRecords: allData[sheet].length
+                });
+                
+                // تحديث واجهة المستخدم
+                document.querySelectorAll('.chart-card').forEach(c => c.classList.remove('active'));
+                document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('active'));
+                document.querySelectorAll('.filter-badge').forEach(b => b.classList.remove('active'));
+                
+                event.target.closest('.chart-card').classList.add('active');
+                document.getElementById(chartId + 'Badge').classList.add('active');
+                document.getElementById('clearFilterBtn').classList.add('active');
+                document.querySelector('.gauge-container').classList.add('active');
+                
+                // تحديث جميع المربعات والرسوم - كلها تتحدث!
+                console.log('🔥 تحديث كل شيء:', filteredData.length, 'سجل');
+                updateAllKPIs();     // تحديث كل المربعات
+                updateAllCharts();   // تحديث كل الرسوم
+                
+                showNotification(`✅ تصفية نشطة: ${label} - تم تحديث جميع الأرقام والرسوم! (${filteredData.length} سجل)`);
+            }
+        }
+
+        function toggleKPIFilter(kpiId, event) {
+            event.stopPropagation();
+            const config = kpiConfigs[kpiId];
+            if (!config.column || !config.sheet) {
+                showNotification('⚠️ يرجى إعداد المربع أولاً');
+                return;
+            }
+            
+            if (activeFilter && activeFilter.id === kpiId) {
+                // إلغاء التصفية
+                activeFilter = null;
+                filteredData = null;
+                document.querySelectorAll('.kpi-card, .chart-card').forEach(c => c.classList.remove('active'));
+                document.querySelectorAll('.filter-badge').forEach(b => b.classList.remove('active'));
+                document.getElementById('clearFilterBtn').classList.remove('active');
+                showNotification('تم إلغاء التصفية');
+            } else {
+                // تطبيق التصفية - عرض السجلات التي تحتوي على قيمة في هذا العمود
+                filteredData = allData[config.sheet].filter(row => {
+                    const val = row[config.column];
+                    return val != null && val != undefined && val !== '';
+                });
+                
+                activeFilter = { type: 'kpi', id: kpiId };
+                
+                // تحديث واجهة المستخدم
+                document.querySelectorAll('.kpi-card, .chart-card').forEach(c => c.classList.remove('active'));
+                document.querySelectorAll('.filter-badge').forEach(b => b.classList.remove('active'));
+                
+                event.currentTarget.classList.add('active');
+                document.getElementById('clearFilterBtn').classList.add('active');
+                document.querySelector('.gauge-container').classList.add('active');
+                
+                showNotification(`✅ تم التصفية: ${config.name} (${filteredData.length} سجل)`);
+            }
+            
+            updateAllKPIs();
+            updateAllCharts();
+        }
+
+        function resetFilter() {
+            clearAllFilters();
+        }
+        
+        function clearAllFilters() {
+            filteredData = null;
+            activeFilter = null;
+            
+            // إعادة اسم الإجمالي الأصلي
+            const gaugeConfig = kpiConfigs['gauge'];
+            if (gaugeConfig) {
+                document.getElementById('gaugeLabel').textContent = gaugeConfig.name || 'الإجمالي';
+            }
+            
+            // إزالة جميع التأثيرات البصرية
+            document.querySelectorAll('.kpi-card, .chart-card, .gauge-container').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.filter-badge').forEach(b => b.classList.remove('active'));
+            document.getElementById('clearFilterBtn').classList.remove('active');
+            
+            // تحديث جميع المربعات والرسوم
+            updateAllKPIs();
+            updateAllCharts();
+            
+            showNotification('✨ تم إلغاء جميع التصفيات - عرض البيانات الكاملة');
+        }
+
+        function updateAllKPIs() {
+            // تحديث المربع الكبير (gauge)
+            const gaugeConfig = kpiConfigs['gauge'];
+            if (gaugeConfig.sheet && gaugeConfig.column) {
+                const sourceData = filteredData || allData[gaugeConfig.sheet];
+                if (sourceData && sourceData.length > 0) {
+                    let value = 0;
+                    if (gaugeConfig.calcType === 'sum') {
+                        value = sourceData.reduce((sum, row) => sum + (parseFloat(row[gaugeConfig.column]) || 0), 0);
+                    } else {
+                        value = sourceData.filter(row => {
+                            const val = row[gaugeConfig.column];
+                            return val != null && val != undefined && val !== '';
+                        }).length;
+                    }
+                    document.getElementById('gaugeValue').textContent = value.toLocaleString('en-US');
+                }
+            } else if (filteredData) {
+                // إذا لم يكن الـ gauge مُعد، اعرض عدد السجلات المفلترة
+                document.getElementById('gaugeValue').textContent = filteredData.length.toLocaleString('en-US');
+            } else if (workbook && workbook.SheetNames.length > 0) {
+                // اعرض إجمالي السجلات من أول شيت
+                const firstSheet = workbook.SheetNames[0];
+                const total = allData[firstSheet] ? allData[firstSheet].length : 0;
+                document.getElementById('gaugeValue').textContent = total.toLocaleString('en-US');
+            }
+            
+            // تحديث باقي المربعات - كلها تتحدث!
+            console.log('📦 تحديث جميع المربعات...');
+            Object.keys(kpiConfigs).forEach(k => { 
+                if (k !== 'gauge' && kpiConfigs[k].sheet) {
+                    console.log('   - تحديث المربع:', k);
+                    updateKPI(k); 
+                }
+            });
+        }
+
+        function updateAllCharts() {
+            console.log('📊 تحديث جميع الرسوم البيانية...');
+            Object.keys(chartConfigs).forEach(k => { 
+                if (chartConfigs[k].sheet) {
+                    console.log('   - تحديث الرسم:', k);
+                    updateChart(k); 
+                }
+            });
+        }
+
+        function loadNewFile() {
+            if (confirm('هل تريد إعادة تحميل ملف جديد؟ سيتم مسح البيانات الحالية.')) {
+                document.getElementById('uploadSection').style.display = 'flex';
+                document.getElementById('dashboardContainer').classList.remove('active');
+                document.getElementById('fileInput').value = '';
+                workbook = null;
+                allData = {};
+                filteredData = null;
+            }
+        }
+
+        function exportDashboardData() {
+            if (!workbook) { 
+                showNotification('⚠️ لا يوجد بيانات لتصديرها'); 
+                return; 
+            }
+            
+            // جمع بيانات الداشبورد (القيم المعروضة)
+            const dashboardData = [];
+            
+            // إضافة الـ Gauge
+            const gaugeConfig = kpiConfigs['gauge'];
+            if (gaugeConfig && gaugeConfig.sheet) {
+                dashboardData.push({
+                    'العنصر': document.getElementById('gaugeLabel').textContent,
+                    'القيمة': document.getElementById('gaugeValue').textContent,
+                    'النوع': 'مقياس دائري',
+                    'المصدر': gaugeConfig.sheet,
+                    'العمود': gaugeConfig.column || '-'
+                });
+            }
+            
+            // إضافة المربعات
+            ['kpi1', 'kpi2', 'kpi3', 'kpi4'].forEach(kpiId => {
+                const config = kpiConfigs[kpiId];
+                if (config && config.sheet) {
+                    dashboardData.push({
+                        'العنصر': document.getElementById(kpiId + 'Label').textContent,
+                        'القيمة': document.getElementById(kpiId + 'Value').textContent,
+                        'النوع': 'مربع KPI',
+                        'المصدر': config.sheet,
+                        'العمود': config.column || '-'
+                    });
+                }
+            });
+            
+            // إضافة الرسوم البيانية
+            ['chart1', 'chart2', 'chart3'].forEach(chartId => {
+                const config = chartConfigs[chartId];
+                if (config && config.sheet) {
+                    const chartData = chartInstances[chartId]?.data;
+                    if (chartData && chartData.labels) {
+                        dashboardData.push({
+                            'العنصر': document.getElementById(chartId + 'Title').textContent,
+                            'القيمة': chartData.labels.join(', '),
+                            'النوع': 'رسم بياني - ' + (config.type || 'bar'),
+                            'المصدر': config.sheet,
+                            'العمود': config.column || '-'
+                        });
+                    }
+                }
+            });
+            
+            // تصدير البيانات
+            const ws = XLSX.utils.json_to_sheet(dashboardData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Dashboard Data');
+            XLSX.writeFile(wb, 'dashboard_data.xlsx');
+            showNotification('✅ تم تصدير بيانات لوحة المعلومات بنجاح');
+        }
+
+        function exportInteractiveHTML() {
+            if (!workbook) { 
+                showNotification('⚠️ يرجى رفع ملف Excel أولاً'); 
+                return; 
+            }
+            
+            showNotification('⏳ جاري تحضير الداشبورد التفاعلي...');
+            
+            setTimeout(() => {
+                const styleContent = document.querySelector('style').textContent;
+                
+                // نسخ الداشبورد وتحويل الأرقام للإنجليزية
+                const dashboardClone = document.getElementById('dashboardContainer').cloneNode(true);
+                
+                // تحويل جميع الأرقام في القيم للإنجليزية
+                dashboardClone.querySelectorAll('.gauge-value, .kpi-value').forEach(el => {
+                    const arabicNum = el.textContent;
+                    const englishNum = arabicNum.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+                                                .replace(/\u0660-\u0669/g, d => String.fromCharCode(d.charCodeAt(0) - 1584));
+                    // تحويل الأرقام العربية إلى إنجليزية
+                    const finalNum = parseFloat(arabicNum.replace(/,/g, ''));
+                    if (!isNaN(finalNum)) {
+                        el.textContent = finalNum.toLocaleString('en-US');
+                    }
+                });
+                
+                const dashboardHTML = dashboardClone.outerHTML;
+                
+                // الحصول على الشعار
+                const logoImg = document.querySelector('.logo-img');
+                const logoSrc = logoImg ? logoImg.src : '';
+                
+                const htmlContent = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مصادر معلومات مكتبة حائل</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"><\/script>
+    <style>${styleContent}<\/style>
+</head>
+<body>
+    <div class="header">
+        <h1>مصادر معلومات مكتبة حائل</h1>
+    </div>
+    ${dashboardHTML}
+    <div class="notification" id="notification"><\/div>
+    <button class="clear-filter-btn active" id="clearFilterBtn" onclick="clearAllFilters()">🗑️ إلغاء جميع التصفيات<\/button>
+    <div class="interactive-helper active" id="interactiveHelper" style="display: block;">
+        <button class="close-helper" onclick="closeHelper()">×<\/button>
+        <h3>💡 دليل التفاعل السريع<\/h3>
+        <ul>
+            <li><strong>اضغط على أي عمود<\/strong> في الرسوم للتصفية<\/li>
+            <li><strong>اضغط على المربعات<\/strong> الملونة للتصفية<\/li>
+            <li>استخدم <strong>الزر الأحمر<\/strong> لإلغاء التصفيات<\/li>
+        <\/ul>
+    <\/div>
+    <script>
+        const embeddedData = ${JSON.stringify(allData)};
+        const embeddedKpiConfigs = ${JSON.stringify(kpiConfigs)};
+        const embeddedChartConfigs = ${JSON.stringify(chartConfigs, (key, value) => key === 'chart' ? undefined : value)};
+        let workbook = { SheetNames: ${JSON.stringify(workbook.SheetNames)} };
+        let allData = embeddedData;
+        let kpiConfigs = embeddedKpiConfigs;
+        let chartConfigs = embeddedChartConfigs;
+        let filteredData = null;
+        let activeFilter = null;
+        document.getElementById('dashboardContainer').classList.add('active');
+        function updateAllKPIs() { Object.keys(kpiConfigs).forEach(updateKPI); }
+        function updateKPI(kpiId) {
+            const config = kpiConfigs[kpiId];
+            if (!config.sheet || !config.column) return;
+            const data = filteredData || (allData[config.sheet] || []);
+            let value = 0;
+            if (config.calcType === 'sum') {
+                value = data.reduce((sum, row) => sum + (parseFloat(row[config.column]) || 0), 0);
+            } else {
+                value = config.column ? data.filter(row => row[config.column]).length : data.length;
+            }
+            const el = document.getElementById(kpiId + 'Value');
+            if (el) el.textContent = value.toLocaleString('en-US');
+        }
+        function updateAllCharts() { Object.keys(chartConfigs).forEach(updateChart); }
+        function updateChart(chartId) {
+            const config = chartConfigs[chartId];
+            if (!config.sheet || !config.column) return;
+            const data = filteredData || (allData[config.sheet] || []);
+            const counts = {};
+            data.forEach(row => { const val = row[config.column]; if (val) counts[val] = (counts[val] || 0) + 1; });
+            const sortedEntries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+            const labels = sortedEntries.slice(0, 14).map(e => e[0]);
+            const values = labels.map(l => counts[l]);
+            const ctx = document.getElementById(chartId+'Canvas');
+            if (!ctx) return;
+            if (config.chart) config.chart.destroy();
+            const colors = ['#3498db','#5dade2','#85c1e9','#a9cce3','#a29bfe','#b19cd9','#d4a5f5','#e8b5f7','#74b9ff','#0984e3','#3498db','#5dade2','#85c1e9','#a9cce3'];
+            config.chart = new Chart(ctx, {
+                type: config.type,
+                data: { labels: labels, datasets: [{ label: config.name, data: values, backgroundColor: colors, borderWidth: 0 }] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    onClick: (e) => handleChartClick(chartId, e),
+                    plugins: { legend: { display: config.type === 'doughnut', position: 'bottom', labels: { color: '#bdc3c7', font: { size: 10 } } } },
+                    scales: config.type !== 'doughnut' ? { x: { ticks: { color: '#bdc3c7' }, grid: { color: 'rgba(93, 173, 226, 0.2)' } }, y: { ticks: { color: '#bdc3c7' }, grid: { color: 'rgba(93, 173, 226, 0.2)' } } } : {}
+                }
+            });
+            chartConfigs[chartId] = config;
+        }
+        function handleChartClick(chartId, event) {
+            const config = chartConfigs[chartId];
+            if (!config.chart || !config.column) return;
+            const elements = config.chart.getElementsAtEventForMode(event, 'nearest', { intersect: true }, true);
+            if (elements.length > 0) {
+                const index = elements[0].index;
+                const label = config.chart.data.labels[index];
+                const value = config.chart.data.datasets[0].data[index];
+                const sheet = config.sheet || workbook.SheetNames[0];
+                filteredData = allData[sheet].filter(row => row[config.column] == label);
+                
+                // تحديث الإجمالي (Gauge)
+                const gaugeValueEl = document.getElementById('gaugeValue');
+                const gaugeLabelEl = document.getElementById('gaugeLabel');
+                if (gaugeValueEl) gaugeValueEl.textContent = value.toLocaleString('en-US');
+                if (gaugeLabelEl) gaugeLabelEl.textContent = label;
+                
+                document.querySelectorAll('.chart-card').forEach(c => c.classList.remove('active'));
+                document.querySelectorAll('.filter-badge').forEach(b => b.classList.remove('active'));
+                event.target.closest('.chart-card').classList.add('active');
+                const badge = document.getElementById(chartId + 'Badge');
+                if (badge) badge.classList.add('active');
+                
+                updateAllKPIs();
+                updateAllCharts();
+                showNotification('✅ تم التصفية حسب: ' + label);
+            }
+        }
+        function toggleKPIFilter(kpiId, event) {
+            event.stopPropagation();
+            const config = kpiConfigs[kpiId];
+            if (!config.column) return;
+            if (activeFilter === kpiId) {
+                activeFilter = null;
+                filteredData = null;
+                document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('active'));
+                showNotification('تم إلغاء التصفية');
+            } else {
+                const sheet = config.sheet || workbook.SheetNames[0];
+                filteredData = allData[sheet].filter(row => row[config.column]);
+                activeFilter = kpiId;
+                document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('active'));
+                event.currentTarget.classList.add('active');
+                showNotification('✅ تم التصفية حسب: ' + config.name);
+            }
+            updateAllKPIs();
+            updateAllCharts();
+        }
+        function resetFilter() { clearAllFilters(); }
+        function clearAllFilters() {
+            filteredData = null;
+            activeFilter = null;
+            document.querySelectorAll('.kpi-card, .chart-card').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.filter-badge').forEach(b => b.classList.remove('active'));
+            
+            // إعادة الإجمالي (Gauge) للقيمة الأصلية
+            const gaugeLabelEl = document.getElementById('gaugeLabel');
+            if (gaugeLabelEl && kpiConfigs['gauge']) {
+                gaugeLabelEl.textContent = kpiConfigs['gauge'].name || 'الإجمالي';
+            }
+            
+            updateAllKPIs();
+            updateAllCharts();
+            showNotification('✨ تم إلغاء جميع التصفيات');
+        }
+        function showNotification(msg) {
+            const n = document.getElementById('notification');
+            if (!n) return;
+            n.textContent = msg;
+            n.classList.add('active');
+            setTimeout(() => n.classList.remove('active'), 5000);
+        }
+        function closeHelper() {
+            const h = document.getElementById('interactiveHelper');
+            if (h) h.style.display = 'none';
+        }
+        setTimeout(() => closeHelper(), 15000);
+        updateAllKPIs();
+        updateAllCharts();
+        showNotification('📊 الداشبورد التفاعلي جاهز! اضغط على أي رسم للتصفية');
+    <\/script>
+</body>
+</html>`;
+
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                const timestamp = new Date().toISOString().slice(0,10);
+                link.download = `dashboard-hail-interactive-${timestamp}.html`;
+                link.click();
+                
+                showNotification('✅ تم تصدير الداشبورد! يمكنك مشاركته - يعمل بدون إنترنت ويحتفظ بكل التفاعلات');
+            }, 500);
+        }
+
+        function saveState() {
+            localStorage.setItem('dashboardState', JSON.stringify({kpiConfigs, chartConfigs}));
+        }
+
+        function loadSavedState() {
+            const saved = localStorage.getItem('dashboardState');
+            if (saved) {
+                try {
+                    const state = JSON.parse(saved);
+                    if (state.kpiConfigs) {
+                        Object.assign(kpiConfigs, state.kpiConfigs);
+                        Object.keys(kpiConfigs).forEach(k => {
+                            const el = document.getElementById(k+'Label');
+                            if (el) el.textContent = kpiConfigs[k].name;
+                        });
+                    }
+                    if (state.chartConfigs) {
+                        Object.assign(chartConfigs, state.chartConfigs);
+                        Object.keys(chartConfigs).forEach(k => {
+                            const el = document.getElementById(k+'Title');
+                            if (el) el.textContent = chartConfigs[k].name;
+                        });
+                    }
+                } catch(e) {}
+            }
+        }
+
+        function showNotification(msg) {
+            const n = document.getElementById('notification');
+            n.textContent = msg;
+            n.classList.add('active');
+            setTimeout(() => n.classList.remove('active'), 5000);
+        }
+        
+        function closeHelper() {
+            document.getElementById('interactiveHelper').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
